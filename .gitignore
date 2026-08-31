@@ -1,0 +1,17 @@
+# python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+*.db
+*.sqlite3
+
+# node
+node_modules/
+.nuxt/
+.output/
+dist/
+
+# misc
+.env
+.DS_Store
