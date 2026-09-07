@@ -22,6 +22,46 @@ render3/
     └── Dockerfile
 ```
 
+## Render: deploy в один сервис
+
+[![Deploy to Render](https://render.com/images/deploy-to-render-button.svg)](https://render.com/deploy?repo=https://github.com/DezerdGun/render3)
+
+Кнопка создаёт Blueprint из `render.yaml`: Nuxt собирается в статические файлы,
+FastAPI отдаёт frontend и `/api/*` на одном HTTPS-домене. Адрес API и CORS вручную
+настраивать не нужно. При первом запуске дождитесь успешного health check.
+
+Можно вручную выбрать **New → Web Service**, репозиторий `DezerdGun/render3`,
+ветку `main`, runtime **Docker**, Root Directory оставить пустым,
+Dockerfile Path `./Dockerfile`, Health Check `/api/health`.
+
+**Free подходит для демонстрации:** SQLite на временном диске, записи теряются
+при redeploy/restart; сервис может засыпать. Для сохранения данных выберите
+платный Web Service и добавьте Persistent Disk с mount path `/data`.
+`XARAJAT_DB` уже указывает на `/data/xarajat.db`. Диск подключайте до ввода
+реальных данных. Это общая демонстрационная база без аккаунтов и авторизации.
+
+### Если нужен именно New Static Site
+
+Static Site размещает только frontend. Сначала отдельно запустите `api/` как
+Web Service и получите его публичный HTTPS URL.
+
+| Поле | Значение |
+|---|---|
+| Branch | `main` |
+| Root Directory | `web` |
+| Build Command | `npm ci && npm run generate` |
+| Publish Directory | `.output/public` |
+| Environment: `NODE_VERSION` | `22` |
+| Environment: `NUXT_STATIC` | `true` |
+| Environment: `NUXT_PUBLIC_API_BASE` | HTTPS URL вашего API, например `https://YOUR-API.onrender.com` |
+
+В API задайте `CORS_ORIGINS` равным HTTPS URL вашего Static Site. После смены
+`NUXT_PUBLIC_API_BASE` пересоберите Static Site: значение встраивается при сборке.
+Если API не настроен, frontend сам по себе не сможет сохранять расходы.
+
+Документация: [Render Blueprints](https://render.com/docs/infrastructure-as-code),
+[Persistent Disks](https://render.com/docs/disks).
+
 ## Запуск через Docker
 
 ```bash

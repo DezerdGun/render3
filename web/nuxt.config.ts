@@ -1,4 +1,5 @@
 export default defineNuxtConfig({
+  ssr: process.env.NUXT_STATIC !== 'true',
   compatibilityDate: '2025-01-01',
   devtools: { enabled: false },
   css: ['~/assets/main.css'],

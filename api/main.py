@@ -8,10 +8,12 @@ from __future__ import annotations
 import os
 from contextlib import asynccontextmanager
 from datetime import date
+from pathlib import Path
 
 from fastapi import FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import Response
+from fastapi.staticfiles import StaticFiles
 
 from db import connect, init_db
 from models import CATEGORIES, Expense, ExpenseIn
@@ -106,6 +108,13 @@ def stats() -> dict:
             {"category": r["category"], "total": r["total"], "count": r["count"]} for r in rows
         ],
     }
+
+
+# Optional single-service deployment: serve generated Nuxt files after API routes.
+# Existing API-only Docker and local workflows do not set STATIC_DIR.
+static_dir = os.getenv("STATIC_DIR")
+if static_dir:
+    app.mount("/", StaticFiles(directory=Path(static_dir), html=True), name="frontend")
 
 
 if __name__ == "__main__":

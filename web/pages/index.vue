@@ -1,6 +1,6 @@
 <script setup>
 const config = useRuntimeConfig()
-const api = config.public.apiBase
+const api = String(config.public.apiBase).replace(/\/+$/, '')
 
 const CATEGORY_COLORS = {
   'oziq-ovqat': 'var(--green)',
